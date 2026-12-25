@@ -1,4 +1,4 @@
-import { NAV_LINKS, SERVICES, CONTACT_INFO, FALLBACK_IMG } from '../data';
+import { NAV_LINKS, SERVICES, CONTACT_INFO } from '../data';
 import { handleAnchorClick } from '../scroll';
 
 export default function Footer({ onExploreService }) {
@@ -24,17 +24,21 @@ export default function Footer({ onExploreService }) {
               architecture, aesthetics and everyday living meet.
             </p>
             <div className="social-row">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
-                IG
+              <a href="#" aria-label="Instagram" onClick={(e) => e.preventDefault()}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                  <circle cx="12" cy="12" r="4.2" />
+                  <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+                </svg>
               </a>
-              <a href="https://pinterest.com" target="_blank" rel="noreferrer" aria-label="Pinterest">
-                PIN
+              <a href="#" aria-label="Pinterest" onClick={(e) => e.preventDefault()}>
+                <span className="social-letter">P</span>
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-                IN
-              </a>
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">
-                FB
+              <a href="#" aria-label="YouTube" onClick={(e) => e.preventDefault()}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <rect x="2" y="5" width="20" height="14" rx="4" />
+                  <path d="M10 9.5v5l4.5-2.5L10 9.5z" fill="currentColor" stroke="none" />
+                </svg>
               </a>
             </div>
           </div>
@@ -48,9 +52,6 @@ export default function Footer({ onExploreService }) {
                 </li>
               ))}
               <li>
-                <a href="#gallery" onClick={(e) => handleAnchorClick(e, 'gallery')}>Gallery</a>
-              </li>
-              <li>
                 <a href="#testimonials" onClick={(e) => handleAnchorClick(e, 'testimonials')}>Testimonials</a>
               </li>
             </ul>
@@ -59,7 +60,7 @@ export default function Footer({ onExploreService }) {
           <div>
             <h4>Services</h4>
             <ul className="footer-links">
-              {SERVICES.slice(0, 6).map((s) => (
+              {SERVICES.map((s) => (
                 <li key={s.title}>
                   <button onClick={() => scrollToService(s.title)}>{s.title}</button>
                 </li>
@@ -69,6 +70,7 @@ export default function Footer({ onExploreService }) {
 
           <div className="footer-contact">
             <h4>Contact</h4>
+            <p className="footer-sample-note">Sample contact details</p>
             <p>{CONTACT_INFO.address}</p>
             <p>{CONTACT_INFO.phone}</p>
             <p>{CONTACT_INFO.email}</p>

@@ -4,15 +4,12 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Services from './components/Services';
 import Projects from './components/Projects';
-import Gallery from './components/Gallery';
 import Process from './components/Process';
 import Testimonials from './components/Testimonials';
-import Journal from './components/Journal';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import ArticleModal from './components/ArticleModal';
 import { FALLBACK_IMG } from './data';
-import { handleAnchorClick, scrollToId } from './scroll';
+import { scrollToId } from './scroll';
 
 function ScrollChrome() {
   const [progress, setProgress] = useState(0);
@@ -45,18 +42,12 @@ function ScrollChrome() {
   );
 }
 
-const STRIP_ITEMS = [
-  'Residential Design',
-  'Commercial Spaces',
-  'Modular Kitchens',
-  'Furniture & Styling',
-  'Space Planning',
-  'Renovation',
-];
+function ProjectModal({ project, onClose, onEnquire }) {
+  const [activeImg, setActiveImg] = useState(null);
 
-function ProjectModal({ project, onClose }) {
   useEffect(() => {
     if (!project) return undefined;
+    setActiveImg(project.img);
     const prevOverflow = document.body.style.overflow;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -70,6 +61,7 @@ function ProjectModal({ project, onClose }) {
   }, [project, onClose]);
 
   if (!project) return null;
+  const gallery = [project.img, ...(project.gallery || [])].filter(Boolean);
 
   return (
     <div
@@ -79,27 +71,55 @@ function ProjectModal({ project, onClose }) {
       aria-modal="true"
       aria-label={project.name}
     >
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose} aria-label="Close project">
           ✕
         </button>
-        <div className="modal-img">
+        <div className="dossier-hero">
           <img
-            src={project.img}
+            src={activeImg || project.img}
             alt={`${project.name} — ${project.category}`}
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = FALLBACK_IMG;
             }}
           />
-        </div>
-        <div className="modal-body">
-          <div className="article-meta">
-            <span>{project.category}</span>
+          <div className="dossier-hero-caption">
+            <span className="dossier-tag">{project.category}</span>
             <span>{project.location}</span>
           </div>
+        </div>
+        {gallery.length > 1 && (
+          <div className="dossier-thumbs" role="group" aria-label="More photos of this project">
+            {gallery.map((src, i) => (
+              <button
+                key={src + i}
+                type="button"
+                className={`dossier-thumb ${activeImg === src ? 'active' : ''}`}
+                onClick={() => setActiveImg(src)}
+                aria-label={`Photo ${i + 1} of ${project.name}`}
+              >
+                <img
+                  src={src.replace('w=1800', 'w=400').replace('w=1200', 'w=400')}
+                  alt=""
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_IMG;
+                  }}
+                />
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="modal-body dossier-body">
           <h3>{project.name}</h3>
+          <p className="dossier-loc">{project.location} &middot; {project.style || ''}</p>
           <div className="project-meta-grid">
+            <div>
+              <div className="label">Location</div>
+              <div className="value">{project.location}</div>
+            </div>
             <div>
               <div className="label">Style</div>
               <div className="value">{project.style || '—'}</div>
@@ -112,28 +132,67 @@ function ProjectModal({ project, onClose }) {
               <div className="label">Completed</div>
               <div className="value">{project.year || '—'}</div>
             </div>
+            <div>
+              <div className="label">Duration</div>
+              <div className="value">{project.duration || '—'}</div>
+            </div>
+            <div>
+              <div className="label">Budget</div>
+              <div className="value">{project.budget || '—'}</div>
+            </div>
           </div>
+
+          <h4 className="dossier-h">The brief</h4>
           <p>
-            A {project.category.toLowerCase()} project by Maison Aurelia in{' '}
-            {project.location} — designed around light, proportion and the way
-            the space is truly lived in. Natural materials, layered lighting
-            and bespoke furniture come together in a calm, timeless composition.
+            {project.brief || project.story ||
+              `A ${project.category.toLowerCase()} project by Maison Aurelia in ${project.location} — designed around light, proportion and the way the space is truly lived in.`}
           </p>
-          <p>
-            Scope: full interior architecture, custom joinery, lighting design
-            and complete styling. Delivered end to end by our in-house team.
+
+          {project.scope && (
+            <>
+              <h4 className="dossier-h">What we did</h4>
+              <ul className="dossier-list">
+                {project.scope.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {project.materials && (
+            <>
+              <h4 className="dossier-h">Materials</h4>
+              <div className="dossier-chips">
+                {project.materials.map((m) => (
+                  <span key={m} className="dossier-chip">{m}</span>
+                ))}
+              </div>
+            </>
+          )}
+
+          {project.clientQuote && (
+            <blockquote className="dossier-quote">
+              “{project.clientQuote}”
+              <span>{project.clientName || ''}</span>
+            </blockquote>
+          )}
+
+          <p className="dossier-note">
+            All project details shown are illustrative examples of the studio&apos;s work.
           </p>
-          <a
-            href="#contact"
+          <button
+            type="button"
             className="btn btn-gold"
-            onClick={(e) => {
-              e.preventDefault();
+            onClick={() => {
+              onEnquire(
+                `I would like to enquire about a project like ${project.name} — ${project.category} in ${project.location}.`,
+              );
               onClose();
               window.setTimeout(() => scrollToId('contact'), 80);
             }}
           >
-            Start a Similar Project <span className="arrow">→</span>
-          </a>
+            Enquire About This Project <span className="arrow">→</span>
+          </button>
         </div>
       </div>
     </div>
@@ -142,14 +201,15 @@ function ProjectModal({ project, onClose }) {
 
 export default function App() {
   const [selectedService, setSelectedService] = useState(null);
-  const [article, setArticle] = useState(null);
   const [project, setProject] = useState(null);
+  const [enquiryNote, setEnquiryNote] = useState('');
 
   const handleExploreService = useCallback((title) => {
     setSelectedService(title);
   }, []);
 
   const consumeService = useCallback(() => setSelectedService(null), []);
+  const consumeEnquiry = useCallback(() => setEnquiryNote(''), []);
 
   return (
     <>
@@ -157,55 +217,25 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
-
-        <div className="strip" aria-hidden="true">
-          <div className="strip-track">
-            {[...STRIP_ITEMS, ...STRIP_ITEMS].map((item, i) => (
-              <span key={i}>
-                {item} <i>✦</i>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <About />
-        <Services onExplore={handleExploreService} />
         <Projects onViewProject={setProject} />
-        <Gallery />
+        <Services onExplore={handleExploreService} />
+        <About />
         <Process />
         <Testimonials />
-        <Journal onReadArticle={setArticle} />
-
-        <section className="cta-band">
-          <div className="bg">
-            <img
-              src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?q=80&w=2000&auto=format&fit=crop"
-              alt=""
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = FALLBACK_IMG;
-              }}
-            />
-          </div>
-          <div className="container">
-            <h2>Your Dream Space Is One Conversation Away</h2>
-            <p>
-              Book a complimentary consultation and let us show you what your
-              home could become.
-            </p>
-            <a href="#contact" className="btn btn-gold" onClick={(e) => handleAnchorClick(e, 'contact')}>
-              Book a Consultation <span className="arrow">→</span>
-            </a>
-          </div>
-        </section>
-
-        <Contact preselectedService={selectedService} onServiceConsumed={consumeService} />
+        <Contact
+          preselectedService={selectedService}
+          onServiceConsumed={consumeService}
+          prefillMessage={enquiryNote}
+          onPrefillConsumed={consumeEnquiry}
+        />
       </main>
       <Footer onExploreService={handleExploreService} />
 
-      <ArticleModal article={article} onClose={() => setArticle(null)} />
-      <ProjectModal project={project} onClose={() => setProject(null)} />
+      <ProjectModal
+        project={project}
+        onClose={() => setProject(null)}
+        onEnquire={setEnquiryNote}
+      />
     </>
   );
 }

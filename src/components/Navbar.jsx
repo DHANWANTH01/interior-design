@@ -69,7 +69,7 @@ export default function Navbar() {
             </ul>
           </nav>
 
-          <a href="#contact" className="btn btn-gold nav-cta" onClick={(e) => handleAnchorClick(e, 'contact')}>
+          <a href="#contact" className="btn btn-gold-outline nav-cta" onClick={(e) => handleAnchorClick(e, 'contact')}>
             Book a Consultation
           </a>
 
